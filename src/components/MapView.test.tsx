@@ -17,8 +17,9 @@ class FakeMap {
   rendered: { properties: Record<string, unknown> }[] = [];
   flights: unknown[] = [];
   queried: unknown[] = [];
+  fitted: unknown[] = [];
 
-  constructor() {
+  constructor(public options: Record<string, unknown> = {}) {
     FakeMap.last = this;
   }
 
@@ -87,11 +88,17 @@ class FakeMap {
   flyTo(options: unknown) {
     this.flights.push(options);
   }
+  fitBounds(bounds: unknown) {
+    this.fitted.push(bounds);
+  }
+  getContainer() {
+    return document.createElement("div");
+  }
 }
 
 vi.mock("maplibre-gl", () => ({
-  Map: vi.fn(function (this: unknown) {
-    return new FakeMap();
+  Map: vi.fn(function (this: unknown, options: Record<string, unknown>) {
+    return new FakeMap(options);
   }),
   NavigationControl: vi.fn(),
   ScaleControl: vi.fn(),
@@ -154,17 +161,6 @@ describe("MapView", () => {
     expect(screen.getByRole("region", { name: "Burden score map" })).toBeInTheDocument();
   });
 
-  it("points back to Louisiana when zoomed out past the hexes", () => {
-    // The archive has no hexes below z6, so a marker takes over there and a
-    // click on it returns the reader to the state.
-    const { map } = loadedMap();
-    expect(map.getLayer("clearskies-coverage-circle")).toBeDefined();
-    expect(map.getLayer("clearskies-coverage-label")).toBeDefined();
-
-    map.fire("click", {}, "clearskies-coverage-circle");
-    expect(map.flights).toEqual([{ center: [-91.5, 30.6], zoom: 6.6, essential: true }]);
-  });
-
   it("selects the hexagon a reader clicks", () => {
     const { map, onSelect } = loadedMap();
     map.fire("click", { features: [{ properties: { h3: "88444600ddfffff" } }] }, "clearskies-hex-fill");
@@ -211,5 +207,28 @@ describe("MapView", () => {
     await pick("Reserve");
     act(() => map.fire("moveend"));
     expect(onSelect).not.toHaveBeenCalled();
+  });
+});
+
+describe("locked to Louisiana", () => {
+  it("opens on the whole state and cannot leave it", async () => {
+    const { LOUISIANA_BOUNDS, MAX_BOUNDS, MIN_ZOOM } = await import("../lib/louisiana.ts");
+    const { map } = loadedMap();
+
+    expect(map.options.bounds).toEqual(LOUISIANA_BOUNDS);
+    expect(map.options.maxBounds).toEqual(MAX_BOUNDS);
+    // The archive starts at zoom 6. Below it every hexagon disappears and the
+    // reader is left looking at a map of the world.
+    expect(map.options.minZoom).toBe(MIN_ZOOM);
+    expect(MIN_ZOOM).toBeGreaterThanOrEqual(6);
+    expect(map.options.renderWorldCopies).toBe(false);
+  });
+
+  it("offers a way back to the whole state", async () => {
+    const { LOUISIANA_BOUNDS } = await import("../lib/louisiana.ts");
+    const { map } = loadedMap();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show all of Louisiana" }));
+    expect(map.fitted).toEqual([LOUISIANA_BOUNDS]);
   });
 });

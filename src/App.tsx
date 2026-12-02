@@ -1,8 +1,10 @@
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Footer from "./components/Footer.tsx";
 import Link from "./components/Link.tsx";
 import Nav from "./components/Nav.tsx";
+import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert.tsx";
 import { getHealth } from "./lib/api.ts";
 import { match, useRoute, useScrollReset } from "./lib/router.ts";
 import type { Health } from "./lib/types.ts";
@@ -23,26 +25,55 @@ import ProvenancePage from "./pages/ProvenancePage.tsx";
  *  statement about this instance, which the health check and the environment
  *  can both answer.
  */
-function Banner({ health }: { health: Health | null }) {
+function Banner({ health }: { health: Health | null | undefined }) {
   const tilesConfigured = Boolean(import.meta.env.VITE_TILES_URL);
+  // Still waiting is not the same as unreachable. The banner used to say the
+  // data service could not be reached for the second or two before /health
+  // answered, which on a cold start is long enough to read and believe.
+  if (health === undefined && tilesConfigured) return null;
   if (health?.status === "ok" && tilesConfigured) return null;
 
   const messages: string[] = [];
   if (!tilesConfigured) {
-    messages.push("No tile archive configured, so the map shows the basemap only.");
+    messages.push("The pollution map isn't set up, so only the background map is shown.");
   }
   if (health === null) {
-    messages.push("The API is not reachable.");
-  } else {
+    messages.push("We can't reach our data service right now, so results won't load.");
+  } else if (health) {
     messages.push(...health.notes);
   }
 
+  // A full-bleed strip rather than an inset card: it is a statement about the
+  // whole deployment, so it spans the whole width and squares off its corners
+  // and side borders, keeping only the rule that separates it from the header.
   return (
-    <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-sm text-amber-900">
-      <span className="font-semibold">Not everything is running. </span>
-      {messages.join(" ")}
-    </div>
+    <Alert variant="warn" className="rounded-none border-x-0 border-t-0 px-5 py-2.5">
+      <TriangleAlert aria-hidden="true" />
+      <AlertTitle>Some things aren&apos;t working right now</AlertTitle>
+      <AlertDescription>{messages.join(" ")}</AlertDescription>
+    </Alert>
   );
+}
+
+/** What the masthead says this deployment covers.
+ *
+ *  Read from /health rather than written here, because coverage is whatever
+ *  `scored_state` holds. A masthead still naming one state after a second had
+ *  been loaded would be the most-read wrong sentence on the site, and nothing
+ *  would have failed to say so.
+ *
+ *  Before health answers it says the neutral form. Naming a state on the
+ *  strength of a default would be guessing about the one thing this line is
+ *  for.
+ */
+function coverage(health: Health | null | undefined): string {
+  const burden = "How much pollution communities live with";
+  const states = health?.scored_states ?? [];
+
+  if (states.length === 0) return burden;
+  if (states.length === 1) return `${burden} in ${states[0].name}`;
+  if (states.length === 2) return `${burden} in ${states[0].name} and ${states[1].name}`;
+  return `${burden} across ${String(states.length)} states`;
 }
 
 /** Which page a path renders.
@@ -79,7 +110,8 @@ function isFullBleed(path: string): boolean {
 
 export default function App() {
   const path = useRoute();
-  const [health, setHealth] = useState<Health | null>(null);
+  /** undefined while /health is in flight; null once it has failed. */
+  const [health, setHealth] = useState<Health | null | undefined>(undefined);
 
   useScrollReset(path);
 
@@ -94,28 +126,33 @@ export default function App() {
   const full = isFullBleed(path);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-background">
       {/* First in the tab order and invisible until focused, which is the one
           way a keyboard reader gets past a nav on every single page. */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50
-                   focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm
-                   focus:shadow focus:outline-2 focus:outline-sky-700"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50
+                   focus:rounded-md focus:border focus:border-border-strong focus:bg-card
+                   focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground
+                   focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-200 px-5 py-3">
-        <Link
-          to="/"
-          className="text-base font-semibold text-slate-900 focus-visible:outline-2
-                     focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-        >
-          ClearSkies
-        </Link>
-        <p className="text-sm text-slate-500">Cumulative environmental burden in Louisiana</p>
-        <div className="ml-auto">
+      <header className="border-b border-border bg-card">
+        {/* items-end rather than baseline: the nav's active tab is marked with
+            a rule along its own bottom edge, which only meets the header's
+            border if the nav sits on it. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-8 px-4 sm:px-5">
+          <div className="py-3">
+            <Link
+              to="/"
+              className="text-[1.0625rem] leading-tight font-semibold tracking-tight text-foreground"
+            >
+              ClearSkies
+            </Link>
+            <p className="mt-0.5 text-xs leading-tight text-faint">{coverage(health)}</p>
+          </div>
           <Nav path={path} />
         </div>
       </header>
@@ -129,13 +166,13 @@ export default function App() {
         className={
           full
             ? "relative flex min-h-0 flex-1 flex-col"
-            : "flex-1 overflow-y-auto px-5 py-8"
+            : "flex-1 overflow-y-auto px-5 py-10 sm:py-12"
         }
       >
-        {full ? routeTo(path) : <div className="mx-auto max-w-3xl">{routeTo(path)}</div>}
+        {full ? routeTo(path) : <div className="mx-auto max-w-4xl">{routeTo(path)}</div>}
       </main>
 
-      <Footer />
+      <Footer compact={full} />
     </div>
   );
 }

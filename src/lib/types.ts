@@ -16,7 +16,7 @@ export type NoScoreReason =
   | "low_population"
   | "insufficient_pollution_data"
   | "insufficient_population_data"
-  | "outside_pilot_state";
+  | "outside_scored_states";
 
 export interface IndicatorValue {
   id: string;
@@ -82,10 +82,26 @@ export interface Demographics {
   hispanic_pct?: number | null;
 }
 
+/** CDC PLACES adult prevalence. Displayed beside the score and never part of
+ *  it: the estimates are modeled with race as a predictor, which methodology
+ *  section 8.3 rules out of the arithmetic. */
+export interface HealthEstimates {
+  source: string;
+  release_year: number;
+  modeled: boolean;
+  asthma_pct?: number | null;
+  copd_pct?: number | null;
+  chd_pct?: number | null;
+}
+
 export interface HexDetail {
   h3: string;
   resolution: number;
+  /** FIPS code of the state this cell is ranked in. Not a name: see `place.ts`. */
   state: string;
+  /** That state's name, from the API. A percentile on this cell is a
+   *  percentile within this state and nowhere else. */
+  state_name: string | null;
   parish: string | null;
   centroid: [number, number];
   score: number | null;
@@ -94,6 +110,9 @@ export interface HexDetail {
   indicators: IndicatorValue[];
   confidence: Confidence;
   demographics: Demographics;
+  /** Absent from older API versions; null where no tract behind the hex has
+   *  a PLACES estimate. */
+  health?: HealthEstimates | null;
   facilities: Facility[];
   /** Facilities within 10 km. `facilities` is capped at the nearest 50. */
   facility_count: number;
@@ -102,10 +121,18 @@ export interface HexDetail {
   data_vintage: Record<string, string>;
 }
 
+/** A state whose hexes are percentile-ranked against each other. */
+export interface ScoredState {
+  usps: string;
+  name: string;
+}
+
 export interface Health {
   status: "ok" | "degraded";
   version: string;
-  pilot_state: string;
+  /** Read from the database rather than the API's configuration, so an empty
+   *  list means coverage is unknown rather than that nothing is scored. */
+  scored_states: ScoredState[];
   database: "connected" | "unavailable";
   extensions: { name: string; version: string }[];
   scored_hexes: number | null;
@@ -113,17 +140,17 @@ export interface Health {
 }
 
 export const GROUP_LABELS: Record<Group, string> = {
-  exposures: "Exposures",
-  environmental_effects: "Environmental effects",
-  sensitive_populations: "Sensitive populations",
-  socioeconomic_factors: "Socioeconomic factors",
+  exposures: "Pollution in the air",
+  environmental_effects: "Nearby industry",
+  sensitive_populations: "Age",
+  socioeconomic_factors: "Economic hardship",
 };
 
 export const BAND_LABELS: Record<ConfidenceBand, string> = {
-  high: "High confidence",
-  moderate: "Moderate confidence",
-  low: "Low confidence",
-  insufficient: "Insufficient data",
+  high: "Strong data",
+  moderate: "Good data",
+  low: "Limited data",
+  insufficient: "Too little data",
 };
 
 // ---- The drafting assistant (CS-303, CS-306) ---------------------------
@@ -242,10 +269,10 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
 };
 
 export const DOCUMENT_TYPE_BLURBS: Record<DocumentType, string> = {
-  public_comment_letter: "For a permit proceeding, addressed to the agency's docket.",
-  agency_complaint_draft: "An administrative complaint to a civil rights or environmental office.",
-  community_briefing_sheet: "Plain language, for the people who live here.",
-  journalist_fact_sheet: "Checkable figures, each with the record it came from.",
+  public_comment_letter: "To comment on a permit while the agency is deciding on it.",
+  agency_complaint_draft: "A formal complaint to a government civil rights or environmental office.",
+  community_briefing_sheet: "A plain summary for neighbours and community meetings.",
+  journalist_fact_sheet: "Key facts for a reporter, each linked to where it came from.",
 };
 
 // ---- Provenance (CS-406) -------------------------------------------------

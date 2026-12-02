@@ -25,11 +25,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { cn } from "@/lib/utils.ts";
+import { Button } from "./ui/button.tsx";
+
 import { ApiError, postDraft } from "../lib/api.ts";
 import {
   allCitations,
   citationLabel,
   citationUrl,
+  distinctByLabel,
   draftFileName,
   renderDraftText,
 } from "../lib/draft.ts";
@@ -64,7 +68,10 @@ function CitationLink({ citation }: { citation: Citation }) {
 
   if (href === null) {
     return (
-      <span className="rounded bg-slate-100 px-1 font-mono text-xs text-slate-700" title={citation.proposition}>
+      <span
+        className="rounded bg-secondary px-1 font-mono text-[0.6875rem] text-body"
+        title={citation.proposition}
+      >
         {label}
       </span>
     );
@@ -75,7 +82,8 @@ function CitationLink({ citation }: { citation: Citation }) {
       target="_blank"
       rel="noreferrer"
       title={citation.proposition}
-      className="rounded bg-sky-50 px-1 font-mono text-xs text-sky-800 underline decoration-dotted hover:bg-sky-100"
+      className="rounded bg-citation-surface px-1 font-mono text-[0.6875rem] text-link
+                 underline decoration-dotted underline-offset-2 hover:no-underline"
     >
       {label}
     </a>
@@ -86,11 +94,11 @@ function Paragraphs({ document }: { document: DraftDocument }) {
   return (
     <>
       {document.paragraphs.map((paragraph, i) => (
-        <p key={i} className="mb-3 text-sm leading-relaxed text-slate-800">
+        <p key={i} className="mb-3.5 text-sm leading-relaxed text-body">
           {paragraph.text}
           {paragraph.citations.length > 0 && (
             <span className="ml-1.5 inline-flex flex-wrap gap-1 align-baseline">
-              {paragraph.citations.map((citation, j) => (
+              {distinctByLabel(paragraph.citations).map((citation, j) => (
                 <CitationLink key={j} citation={citation} />
               ))}
             </span>
@@ -113,14 +121,14 @@ function Heading({ document }: { document: DraftDocument }) {
   return (
     <div className="mb-4">
       {document.headline && (
-        <h3 className="mb-1 text-base font-semibold text-slate-900">{document.headline}</h3>
+        <h3 className="mb-1 text-base leading-snug font-semibold">{document.headline}</h3>
       )}
       {document.area_description && (
-        <p className="mb-2 text-sm text-slate-600">{document.area_description}</p>
+        <p className="mb-2 text-sm text-muted-foreground">{document.area_description}</p>
       )}
       {rows.map(([label, value]) => (
-        <p key={label} className="text-sm text-slate-700">
-          <span className="text-slate-500">{label}: </span>
+        <p key={label} className="text-sm text-body">
+          <span className="text-faint">{label}: </span>
           {value}
         </p>
       ))}
@@ -132,23 +140,23 @@ function Extras({ document }: { document: DraftDocument }) {
   return (
     <>
       {document.what_this_means && (
-        <section className="mb-4 rounded border border-slate-200 bg-slate-50 p-3">
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <section className="mb-4 rounded-md border border-border bg-sunken p-3.5">
+          <h4 className="mb-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
             What this means
           </h4>
-          <p className="text-sm text-slate-800">{document.what_this_means}</p>
+          <p className="text-sm text-body">{document.what_this_means}</p>
         </section>
       )}
 
       {document.key_figures && document.key_figures.length > 0 && (
         <section className="mb-4">
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Key figures
+          <h4 className="mb-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+            Key facts
           </h4>
           <ul className="space-y-1">
             {document.key_figures.map((figure, i) => (
-              <li key={i} className="text-sm text-slate-800">
-                <span className="text-slate-500">{figure.label}: </span>
+              <li key={i} className="text-sm text-body">
+                <span className="text-faint">{figure.label}: </span>
                 <span className="font-medium">
                   {figure.value}
                   {figure.unit ? ` ${figure.unit}` : ""}
@@ -165,14 +173,14 @@ function Extras({ document }: { document: DraftDocument }) {
           the page and in anything copied or downloaded. */}
       {document.legal_basis && document.legal_basis.length > 0 && (
         <section className="mb-4">
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Legal basis
+          <h4 className="mb-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+            Laws this relies on
           </h4>
           <ul className="space-y-1">
             {document.legal_basis.map((citation, i) => (
-              <li key={i} className="text-sm text-slate-800">
+              <li key={i} className="text-sm text-body">
                 <CitationLink citation={citation} />
-                <span className="ml-1 text-slate-600">{citation.proposition}</span>
+                <span className="ml-1 text-muted-foreground">{citation.proposition}</span>
               </li>
             ))}
           </ul>
@@ -181,12 +189,12 @@ function Extras({ document }: { document: DraftDocument }) {
 
       {document.what_you_can_do && document.what_you_can_do.length > 0 && (
         <section className="mb-4">
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h4 className="mb-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
             What you can do
           </h4>
           <ul className="list-disc space-y-1 pl-5">
             {document.what_you_can_do.map((step, i) => (
-              <li key={i} className="text-sm text-slate-800">
+              <li key={i} className="text-sm text-body">
                 {step}
               </li>
             ))}
@@ -195,12 +203,12 @@ function Extras({ document }: { document: DraftDocument }) {
       )}
 
       {document.requested_action && (
-        <p className="mb-4 text-sm font-medium text-slate-900">{document.requested_action}</p>
+        <p className="mb-4 text-sm font-medium text-foreground">{document.requested_action}</p>
       )}
 
       {document.relief_sought && (
-        <p className="mb-4 text-sm text-slate-800">
-          <span className="text-slate-500">Relief sought: </span>
+        <p className="mb-4 text-sm text-body">
+          <span className="text-faint">What is being asked for: </span>
           {document.relief_sought}
         </p>
       )}
@@ -209,19 +217,19 @@ function Extras({ document }: { document: DraftDocument }) {
           the corpus for this reason, and a reader who takes a complaint to a
           court has been sent somewhere that will not hear it. */}
       {document.filing_note && (
-        <p className="mb-4 rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+        <p className="mb-4 rounded-md border border-warn-border bg-warn-surface p-2.5 text-xs leading-relaxed text-warn-foreground">
           {document.filing_note}
         </p>
       )}
 
       {document.caveats && document.caveats.length > 0 && (
-        <section className="mb-4 rounded border border-amber-200 bg-amber-50 p-3">
-          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-800">
-            Caveats
+        <section className="mb-4 rounded-md border border-warn-border bg-warn-surface p-3.5">
+          <h4 className="mb-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-warn-foreground uppercase">
+            Things to keep in mind
           </h4>
           <ul className="list-disc space-y-1 pl-5">
             {document.caveats.map((caveat, i) => (
-              <li key={i} className="text-xs text-amber-900">
+              <li key={i} className="text-xs leading-relaxed text-warn-foreground">
                 {caveat}
               </li>
             ))}
@@ -247,7 +255,7 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
     // A clipboard write can be refused — no permission, or no clipboard at all
     // over plain HTTP. Saying so is the point: a reader who believes they have
     // the draft and pastes nothing has lost it.
-    navigator.clipboard.writeText(renderDraftText(stamped)).then(
+    navigator.clipboard.writeText(renderDraftText(stamped, window.location.origin)).then(
       () => {
         setCopied("yes");
         window.setTimeout(() => setCopied("no"), 2000);
@@ -257,7 +265,9 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
   }, [stamped]);
 
   const download = useCallback(() => {
-    const blob = new Blob([renderDraftText(stamped)], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([renderDraftText(stamped, window.location.origin)], {
+      type: "text/plain;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const anchor = window.document.createElement("a");
     anchor.href = url;
@@ -270,13 +280,19 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
 
   return (
     <div>
+      <h4 className="mb-3 text-base font-semibold text-foreground">
+        {DOCUMENT_TYPE_LABELS[document_.document_type]}
+        <span className="ml-2 text-xs font-normal text-muted-foreground">draft</span>
+      </h4>
+
       {/* Not dismissible, and first. People paste rather than screenshot, so
           renderDraftText repeats it at the top of anything that leaves here. */}
       <div
         role="note"
-        className="mb-4 rounded border-2 border-amber-400 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950"
+        className="mb-4 rounded-md border-2 border-warn-border-strong bg-warn-surface p-3.5
+                   text-xs leading-relaxed text-warn-foreground"
       >
-        <span className="font-bold uppercase tracking-wide">Draft for human review. </span>
+        <span className="font-bold tracking-[0.04em] uppercase">Draft for human review. </span>
         {document_.draft_notice.replace("DRAFT FOR HUMAN REVIEW. ", "")}
       </div>
 
@@ -284,19 +300,19 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
       <Extras document={document_} />
       <Paragraphs document={document_} />
 
-      <section className="mt-5 border-t border-slate-200 pt-3">
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Citations ({citations.length})
+      <section className="mt-6 border-t border-border pt-3.5">
+        <h4 className="mb-2 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+          Sources ({citations.length})
         </h4>
-        <p className="mb-2 text-xs text-slate-500">
-          Every one was checked against the EPA data and the statute corpus before this was
-          shown. Follow them.
+        <p className="mb-2.5 text-xs leading-relaxed text-faint">
+          We checked every one against the EPA data and the text of the law before showing you
+          this draft. Click any of them to check for yourself.
         </p>
         <ul className="space-y-2">
           {citations.map((citation, i) => (
             <li key={i} className="text-xs">
               <CitationLink citation={citation} />
-              <span className="ml-1 text-slate-600">{citation.proposition}</span>
+              <span className="ml-1 text-muted-foreground">{citation.proposition}</span>
             </li>
           ))}
         </ul>
@@ -304,30 +320,36 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
 
       {/* Copy and download. There is no send, publish or share-to-agency
           control here or anywhere else in this application. */}
-      <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
-        <button
-          onClick={copy}
-          className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
-        >
+      {/* Pinned to the bottom of the scrolling panel while the draft is on
+          screen, so taking it away does not mean scrolling past every
+          paragraph to find out how. */}
+      <div className="sticky bottom-0 -mx-5 mt-6 flex flex-wrap items-center gap-2 border-t border-border bg-sunken/95 px-5 py-3 backdrop-blur-sm">
+        <Button size="sm" onClick={copy}>
           {copied === "yes" ? "Copied" : "Copy"}
-        </button>
-        <button
-          onClick={download}
-          className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
-        >
+        </Button>
+        <Button variant="outline" size="sm" onClick={download}>
           Download
-        </button>
+        </Button>
+        <span className="text-xs text-faint">
+          Saved as plain text, with the draft warning and every source.
+        </span>
       </div>
 
       {copied === "failed" && (
-        <p role="status" className="mt-2 text-xs text-amber-800">
-          The browser would not let the page write to the clipboard. Select the draft above and
-          copy it yourself, or use Download.
+        <p
+          role="status"
+          className="mt-2.5 rounded border border-warn-border bg-warn-surface px-2.5 py-1.5
+                     text-xs leading-relaxed text-warn-foreground"
+        >
+          Your browser didn&apos;t allow copying. Select the text above and copy it yourself, or
+          use Download.
         </p>
       )}
 
-      <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-        Hexagon {stamped.h3} · confidence {stamped.confidence_band} · methodology{" "}
+      {/* For anyone checking or reproducing the draft later; not something a
+          reader needs, so it is labelled as what it is and kept small. */}
+      <p className="mt-4 text-[0.6875rem] leading-relaxed text-faint">
+        Technical details: area {stamped.h3} · data {stamped.confidence_band} · method{" "}
         {stamped.methodology_version} · corpus {stamped.corpus_version} · prompt{" "}
         {stamped.prompt_version} · {stamped.model}
         {fromCache && " · served from cache"}
@@ -338,25 +360,25 @@ function DraftView({ stamped, fromCache }: { stamped: GeneratedDraft; fromCache:
 
 function Refused({ refusal }: { refusal: Refusal }) {
   return (
-    <div role="status" className="rounded border border-slate-300 bg-slate-50 p-4">
-      <h4 className="mb-1 text-sm font-semibold text-slate-900">
-        No draft was written for this
+    <div role="status" className="rounded-md border border-border-strong bg-sunken p-4">
+      <h4 className="mb-1.5 text-sm font-semibold">
+        The assistant didn&apos;t write this one
       </h4>
-      <p className="text-sm text-slate-700">{refusal.explanation}</p>
+      <p className="text-sm leading-relaxed text-body">{refusal.explanation}</p>
       {refusal.missing.length > 0 && (
         <>
-          <p className="mt-2 text-xs text-slate-500">What was missing:</p>
-          <ul className="list-disc pl-5 text-xs text-slate-600">
+          <p className="mt-2.5 text-xs text-faint">What was missing:</p>
+          <ul className="list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
             {refusal.missing.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
           </ul>
         </>
       )}
-      <p className="mt-3 text-xs text-slate-500">
-        This is the assistant declining rather than failing. It writes from a fixed set of
-        statutes and this hexagon&apos;s data, and will not write a document it cannot support
-        from them.
+      <p className="mt-3.5 text-xs leading-relaxed text-faint">
+        This is the assistant declining rather than failing. It only writes what it can back up
+        with this area&apos;s data and the set of laws it has, and it couldn&apos;t back this up,
+        so it stopped rather than guess.
       </p>
     </div>
   );
@@ -368,11 +390,11 @@ function Failed({ status, detail }: { status: number; detail: string }) {
   // from the status code.
   const tone =
     status === 409
-      ? "border-slate-300 bg-slate-50 text-slate-700"
-      : "border-amber-300 bg-amber-50 text-amber-900";
+      ? "border-border-strong bg-sunken text-body"
+      : "border-warn-border bg-warn-surface text-warn-foreground";
 
   return (
-    <div role="status" className={`rounded border p-4 text-sm ${tone}`}>
+    <div role="status" className={cn("rounded-md border p-4 text-sm leading-relaxed", tone)}>
       <p>{detail}</p>
     </div>
   );
@@ -380,9 +402,19 @@ function Failed({ status, detail }: { status: number; detail: string }) {
 
 export default function DraftPanel({ hex }: { hex: HexDetail }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  /** The type last asked for, so a refusal or failure still shows which. */
+  const [lastType, setLastType] = useState<DocumentType | null>(null);
   const pending = useRef<AbortController | null>(null);
 
   const insufficient = hex.confidence.band === "insufficient";
+  const chosenType: DocumentType | null =
+    status.kind === "generating"
+      ? status.documentType
+      : status.kind === "drafted"
+        ? status.draft.document.document_type
+        : status.kind === "refused" || status.kind === "failed"
+          ? lastType
+          : null;
 
   // A draft in flight belongs to the hexagon it was asked about. If the reader
   // moves on before it lands, it is abandoned rather than shown under a heading
@@ -402,6 +434,7 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
       const controller = new AbortController();
       pending.current = controller;
 
+      setLastType(documentType);
       setStatus({ kind: "generating", documentType });
       postDraft(hex.h3, documentType, controller.signal)
         .then((response) => {
@@ -414,7 +447,7 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
             setStatus({
               kind: "failed",
               status: 0,
-              detail: "The API returned neither a draft nor a refusal.",
+              detail: "No draft came back. Please try again.",
             });
           }
         })
@@ -426,7 +459,7 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
             detail:
               error instanceof ApiError
                 ? error.message
-                : "Could not reach the API. Check your connection and try again.",
+                : "Could not reach our service. Check your connection and try again.",
           });
         });
     },
@@ -434,27 +467,37 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
   );
 
   return (
-    <section className="border-t border-slate-200 px-5 py-4">
-      <h3 className="mb-1 text-sm font-semibold text-slate-900">Draft a document</h3>
-      <p className="mb-3 text-xs leading-relaxed text-slate-500">
-        A first draft for you to check and rewrite, built from this hexagon&apos;s data and a
-        fixed corpus of statutes. Never sent anywhere.
+    <section className="border-t border-border bg-sunken px-5 py-5">
+      <h3 className="text-sm font-semibold">Draft a document</h3>
+      <p className="mt-1 mb-3.5 text-xs leading-relaxed text-muted-foreground">
+        Get a first draft to check and edit, written from this area&apos;s data and a fixed set
+        of environmental laws. Nothing leaves this page unless you copy or download it.
       </p>
 
       {/* The refusal is explained before anything is clicked, in plain language.
           The reader is being told the tool does not trust its own number for
           their neighbourhood, which deserves a sentence rather than a disabled
           button with no reason on it. */}
-      {insufficient ? (
-        <div role="status" className="rounded border border-slate-300 bg-slate-50 p-3">
-          <p className="text-sm text-slate-700">
-            There is not enough data behind this hexagon&apos;s score to stand behind a document
-            built on it. Drafting from it would give you something that looks well supported and
-            is not.
+      {hex.score === null ? (
+        // Unscored is not the same as poorly scored: there is no number here to
+        // be unsure of, so the insufficient-band wording below would be wrong.
+        <div role="status" className="rounded-md border border-border-strong bg-card p-3.5">
+          <p className="text-sm leading-relaxed text-body">
+            This area isn&apos;t ranked, so there&apos;s nothing here to base a document on.
           </p>
-          <p className="mt-2 text-xs text-slate-500">
-            The confidence breakdown above shows which inputs are missing. Nearby hexagons with
-            better coverage can be drafted from.
+          <p className="mt-2.5 text-xs leading-relaxed text-faint">
+            Pick a coloured area nearby on the map. Most places where people live are ranked.
+          </p>
+        </div>
+      ) : insufficient ? (
+        <div role="status" className="rounded-md border border-border-strong bg-card p-3.5">
+          <p className="text-sm leading-relaxed text-body">
+            We don&apos;t have enough data about this area to stand behind a document based on
+            it. A draft would look well supported when it isn&apos;t.
+          </p>
+          <p className="mt-2.5 text-xs leading-relaxed text-faint">
+            &ldquo;How sure we are&rdquo; above shows what&apos;s missing. Nearby areas with
+            better data can be used instead.
           </p>
         </div>
       ) : (
@@ -463,19 +506,30 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
             {TYPES.map((documentType) => {
               const busy = status.kind === "generating";
               const thisOne = status.kind === "generating" && status.documentType === documentType;
+              // Which document is on screen below, so a reader who scrolls back
+              // up can see what they asked for and that the others are a click
+              // away rather than a reset.
+              const chosen = chosenType === documentType;
               return (
                 <button
                   key={documentType}
                   onClick={() => generate(documentType)}
                   disabled={busy}
                   aria-busy={thisOne}
-                  className="rounded border border-slate-300 p-2 text-left hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
+                  aria-pressed={chosen}
+                  className={cn(
+                    "rounded-md border bg-card p-2.5 text-left transition-colors",
+                    "hover:border-foreground disabled:cursor-wait disabled:opacity-60",
+                    chosen || thisOne
+                      ? "border-foreground ring-1 ring-foreground"
+                      : "border-input",
+                  )}
                 >
-                  <span className="block text-sm font-medium text-slate-800">
+                  <span className="block text-sm font-medium text-foreground">
                     {DOCUMENT_TYPE_LABELS[documentType]}
                   </span>
-                  <span className="block text-xs text-slate-500">
-                    {thisOne ? "Writing and checking every citation…" : DOCUMENT_TYPE_BLURBS[documentType]}
+                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                    {thisOne ? "Writing, then checking every source…" : DOCUMENT_TYPE_BLURBS[documentType]}
                   </span>
                 </button>
               );
@@ -483,9 +537,9 @@ export default function DraftPanel({ hex }: { hex: HexDetail }) {
           </div>
 
           {status.kind === "generating" && (
-            <p role="status" className="mt-3 text-xs text-slate-500">
-              This takes a few seconds. The draft is written, then every citation in it is
-              checked against the data and the statute corpus before you see it.
+            <p role="status" className="mt-3.5 text-xs leading-relaxed text-faint">
+              This takes a few seconds. We check every fact and every law the draft relies on
+              before showing it to you.
             </p>
           )}
 
