@@ -4,7 +4,7 @@ import Link from "./Link.tsx";
 
 export default function Nav({ path }: { path: string }) {
   return (
-    <nav aria-label="Main" className="-mx-1.5 -mb-px flex items-center gap-x-0.5 overflow-x-auto sm:mx-0 sm:gap-x-1">
+    <nav aria-label="Main" className="-mx-1.5 flex items-center gap-x-0.5 overflow-x-auto sm:mx-0 sm:gap-x-1">
       {PAGES.map((page) => {
         const current = page.path === path;
         return (
@@ -19,10 +19,11 @@ export default function Nav({ path }: { path: string }) {
             className={cn(
               // Tighter on a phone so all five fit across 390px rather than
               // the last one scrolling out of sight behind the edge.
-              "border-b-2 px-1.5 py-3 text-[0.8125rem] whitespace-nowrap transition-colors sm:px-2.5 sm:text-sm",
+              "my-2 border px-1.5 py-1.5 font-sans text-xs leading-none font-bold whitespace-nowrap " +
+                "uppercase focus-visible:outline-dell-yellow sm:px-2.5",
               current
-                ? "border-primary font-semibold text-foreground"
-                : "border-transparent text-muted-foreground hover:border-border-strong hover:text-foreground",
+                ? "border-white bg-white text-black"
+                : "border-transparent text-white hover:border-white",
             )}
           >
             {page.label}

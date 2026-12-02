@@ -3,8 +3,8 @@
  *  Every pair below is one the UI actually renders, named with the semantic
  *  token the component writes rather than the Tailwind shade behind it. The
  *  chain is: the component says `text-body` on `bg-sunken`; `src/index.css`
- *  aliases `--color-body` to a palette entry; the palette is read out of the
- *  stylesheet Tailwind ships. So this measures what the browser will draw, and
+ *  aliases `--color-body` to a palette entry or a design hex; the palette is
+ *  read out of the stylesheet Tailwind ships, and a hex is converted here. So this measures what the browser will draw, and
  *  it keeps measuring it after a redesign repoints a token.
  *
  *  Two things it still does not cover, and neither should be read as covered.
@@ -26,6 +26,7 @@ import {
   AA_BODY,
   AA_LARGE,
   contrastRatio,
+  hexToOklch,
   parsePalette,
   parseSemanticAliases,
   type Oklch,
@@ -45,6 +46,7 @@ function colour(token: string): Oklch {
     throw new Error(`no such semantic colour in index.css: --color-${token}`);
   }
   if (target === "white") return WHITE;
+  if (target.startsWith("#")) return hexToOklch(target);
   const found = PALETTE[target];
   if (!found) throw new Error(`--color-${token} points at a missing Tailwind colour: ${target}`);
   return found;
@@ -118,7 +120,8 @@ describe("WCAG AA contrast", () => {
     // assertion above throw rather than pass, but a *partial* one would not,
     // so the shape is checked outright.
     expect(Object.keys(ALIASES).length).toBeGreaterThan(15);
-    expect(ALIASES["body"]).toBe("slate-700");
+    // The Dell (1996) theme: pure black ink on a white canvas.
+    expect(ALIASES["body"]).toBe("#000000");
     expect(ALIASES["background"]).toBe("white");
   });
 
@@ -145,5 +148,12 @@ describe("WCAG AA contrast", () => {
     // Black on white is 21:1 exactly, which is the one value every
     // implementation must agree on.
     expect(contrastRatio({ l: 0, c: 0, h: 0 }, WHITE)).toBeCloseTo(21, 1);
+  });
+
+  it("converts a design hex the way the browser draws it", () => {
+    expect(contrastRatio(hexToOklch("#000000"), WHITE)).toBeCloseTo(21, 1);
+    expect(contrastRatio(hexToOklch("#ffffff"), WHITE)).toBeCloseTo(1, 2);
+    // #0000ee on white is 9.36:1 by the sRGB formula directly.
+    expect(contrastRatio(hexToOklch("#0000ee"), WHITE)).toBeCloseTo(9.36, 1);
   });
 });

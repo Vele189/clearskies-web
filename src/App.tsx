@@ -132,26 +132,30 @@ export default function App() {
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50
-                   focus:rounded-md focus:border focus:border-border-strong focus:bg-card
-                   focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground
+                   focus:border focus:border-black focus:bg-dell-yellow focus:px-3 focus:py-2
+                   focus:font-sans focus:text-xs focus:font-bold focus:text-black focus:uppercase
                    focus:shadow-lg"
       >
         Skip to content
       </a>
 
-      <header className="border-b border-border bg-card">
+      {/* The top banner: a black band in white Helvetica, as in 1996. */}
+      <header className="bg-black text-white">
         {/* items-end rather than baseline: the nav's active tab is marked with
             a rule along its own bottom edge, which only meets the header's
             border if the nav sits on it. */}
-        <div className="flex flex-wrap items-end justify-between gap-x-8 px-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 sm:px-5">
           <div className="py-3">
             <Link
               to="/"
-              className="text-[1.0625rem] leading-tight font-semibold tracking-tight text-foreground"
+              className="font-display text-2xl leading-none font-black text-white uppercase
+                         focus-visible:outline-dell-yellow"
             >
               ClearSkies
             </Link>
-            <p className="mt-0.5 text-xs leading-tight text-faint">{coverage(health)}</p>
+            <p className="mt-1 font-sans text-xs leading-tight font-bold text-white">
+              {coverage(health)}
+            </p>
           </div>
           <Nav path={path} />
         </div>

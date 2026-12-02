@@ -316,7 +316,7 @@ export default function MapView({ onSelect }: Props) {
       {!ready && !blocked && (
         <div
           role="status"
-          className="absolute inset-0 z-20 flex items-center justify-center bg-slate-50 text-sm text-slate-500"
+          className="absolute inset-0 z-20 flex items-center justify-center bg-card text-sm text-body"
         >
           Loading map…
         </div>
@@ -325,10 +325,10 @@ export default function MapView({ onSelect }: Props) {
       {blocked && (
         <div
           role="alert"
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-50 px-6 text-center"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-card px-6 text-center"
         >
-          <p className="text-sm text-slate-700">{blocked}</p>
-          <p className="max-w-sm text-xs text-slate-500">
+          <p className="text-sm text-body">{blocked}</p>
+          <p className="max-w-sm text-xs text-body">
             {contextLost
               ? "This usually happens when the browser is short of memory. Reloading the page " +
                 "normally fixes it."
@@ -340,7 +340,7 @@ export default function MapView({ onSelect }: Props) {
             onClick={() => {
               window.location.reload();
             }}
-            className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+            className="rounded border border-input px-3 py-1.5 text-sm text-body hover:bg-accent"
           >
             Reload
           </button>

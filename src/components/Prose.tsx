@@ -33,7 +33,7 @@ export function Prose({ children, className }: { children: ReactNode; className?
 export function PageTitle({ children, lede }: { children: ReactNode; lede?: ReactNode }) {
   return (
     <header className="mb-8 border-b border-border pb-6">
-      <h1 className="text-3xl leading-tight font-semibold text-balance sm:text-4xl">
+      <h1 className="text-2xl leading-tight text-balance sm:text-4xl">
         {children}
       </h1>
       {lede !== undefined && (
@@ -48,7 +48,7 @@ export function PageTitle({ children, lede }: { children: ReactNode; lede?: Reac
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="mb-3 text-xl font-semibold">{title}</h2>
+      <h2 className="mb-3 bg-dell-sage px-3 py-2 text-base text-black">{title}</h2>
       <Prose>{children}</Prose>
     </section>
   );

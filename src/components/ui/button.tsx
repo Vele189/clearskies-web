@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils.ts";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md " +
-    "font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 " +
+    "border font-sans font-bold uppercase transition-colors disabled:pointer-events-none disabled:opacity-50 " +
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-slate-700",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-slate-200",
-        outline: "border border-input bg-card text-foreground hover:bg-sunken",
-        ghost: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-        link: "text-link underline underline-offset-4 hover:no-underline",
+        default: "border-black bg-primary text-primary-foreground hover:bg-card hover:text-foreground",
+        secondary: "border-black bg-secondary text-secondary-foreground hover:bg-accent",
+        outline: "border-input bg-card text-foreground hover:bg-accent",
+        ghost: "border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        link: "border-transparent font-serif font-normal normal-case text-link underline underline-offset-4 hover:no-underline",
       },
       size: {
         sm: "h-8 gap-1.5 px-2.5 text-xs",
